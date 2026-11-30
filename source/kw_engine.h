@@ -2,17 +2,26 @@
 #define MR_KW_ENGINE_H
 #include <windows.h>
 #include <stdint.h>
-#define MR_KW_CAMERA_CORNERS 0x4a6137u
-#define MR_KW_DISPLAY 0xc060e8u
-#define MR_KW_CAMERA_MANAGER 0xc0ea7cu
-#define MR_KW_GET_NUMBER 0x96b2f3u
-#define MR_KW_SET_VARIABLE 0x874128u
-#define MR_KW_INPUT_PARSER 0x99e819u
-#define MR_KW_TACTICAL_GADGET 0xadea04u
-#define MR_KW_META_GADGET 0xae11acu
-#define MR_KW_VIEWBOX_RENDERER 0x9a01f6u
-static const uintptr_t mr_kw_radar_updates[]={0x976b74u,0x98360bu};
-static const uintptr_t mr_kw_viewbox_slots[]={0xadf6a8u,0xae148cu};
-static const uintptr_t mr_kw_input_calls[]={0x98d903u,0x98d97du,0x98da07u,0x98da2du,0x98dab7u,0x98daddu,0x99e946u,0x99e9c0u,0x99ea4au,0x99ea70u,0x99eafau,0x99eb20u};
-int mr_kw_bind_image(const BYTE *base);
+/* The Kane's Wrath engine code and data the mod uses, found by instructions rather than fixed
+   addresses. Kane's Wrath 1.2 and its 2025 update (1.3) hold the same code at different
+   addresses. Every field is a pointer valid in the process that resolved it. */
+typedef struct {
+ BYTE *corners;            /* camera view-corner projection helper */
+ void **display;           /* display global read by the helper */
+ BYTE **manager;           /* camera-manager global */
+ BYTE *radar_updates[2];   /* tactical and meta radar gadgets' per-frame updates */
+ BYTE *viewbox;            /* radar view-box renderer */
+ uintptr_t *viewbox_slots[2]; /* the two vtable slots that hold it */
+ BYTE *parse;              /* radar click-coordinate parser */
+ BYTE *input_calls[12];    /* its twelve call sites, six per gadget */
+ uintptr_t tactical_vtable;/* tactical radar gadget vtable, as stored in objects */
+ uintptr_t meta_vtable;    /* meta radar gadget vtable, as stored in objects */
+ BYTE *get_number;         /* APT number getter */
+ BYTE *set_variable;       /* APT variable setter */
+} MRKwSites;
+extern MRKwSites mr_kw;
+/* Resolves every site in the image mapped at base. A stored absolute address is followed as
+   (value - ImageBase + base), so a test can map the engine file anywhere. Returns 1 only when
+   every site is found with the expected count; on 0 the reason is in *why and mr_kw is zeroed. */
+int mr_kw_bind_image(BYTE *base, const char **why);
 #endif

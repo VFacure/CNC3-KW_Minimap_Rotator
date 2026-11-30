@@ -4,21 +4,20 @@
 #include <stdio.h>
 #include <string.h>
 #include "composite.h"
-#include "kw_engine.h"
 typedef struct {unsigned level;const char *path;} AptRef;
 typedef double (__cdecl *GetNumber)(const AptRef*,const char*);
 typedef void (__cdecl *SetVariable)(const char*,const char*);
-static GetNumber read_number=(GetNumber)MR_KW_GET_NUMBER;
-static SetVariable write_variable=(SetVariable)MR_KW_SET_VARIABLE;
-#ifdef MR_TESTING
-void mr_test_layout_api(GetNumber get,SetVariable put){read_number=get;write_variable=put;}
-#endif
+static GetNumber read_number;
+static SetVariable write_variable;
+static uintptr_t tactical_vtable,meta_vtable;
+/* The engine's APT accessors and the two radar gadget vtables, as resolved by kw_engine.c. */
+void mr_radar_layout_bind(void *get,void *put,uintptr_t tactical,uintptr_t meta){read_number=(GetNumber)get;write_variable=(SetVariable)put;tactical_vtable=tactical;meta_vtable=meta;}
 static void set(const AptRef *r,const char *key,double v){
  char path[1024],value[64];int n=snprintf(path,sizeof(path),"_level%u.%s.panel.inputCatcher.%s",r->level,r->path,key);
  if(n<0||(size_t)n>=sizeof(path))return;snprintf(value,sizeof(value),"%.9g",v);write_variable(path,value);
 }
 void mr_radar_layout(void *radar){
- BYTE *g=*(BYTE**)((BYTE*)radar+4);if(!g||(*(uintptr_t*)g!=MR_KW_TACTICAL_GADGET&&*(uintptr_t*)g!=MR_KW_META_GADGET))return;
+ BYTE *g=*(BYTE**)((BYTE*)radar+4);if(!read_number||!write_variable||!g||(*(uintptr_t*)g!=tactical_vtable&&*(uintptr_t*)g!=meta_vtable))return;
  const AptRef *r=(const AptRef*)(g+4);if(r->level>13||!r->path||strlen(r->path)>850)return;
  GetNumber get=read_number;
  double mx=get(r,"mapX"),my=get(r,"mapY"),mw=get(r,"mapWidth"),mh=get(r,"mapHeight");

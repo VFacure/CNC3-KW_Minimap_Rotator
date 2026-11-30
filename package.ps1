@@ -13,10 +13,14 @@ foreach ($name in @('README.md','LICENSE','THIRD-PARTY-NOTICES.txt')) {
 }
 $dllHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $dll).Hash.ToLowerInvariant()
 [IO.File]::WriteAllText((Join-Path $staging 'SHA256SUMS.txt'), "$dllHash  dinput8.dll`n", [Text.Encoding]::ASCII)
-$zip = Join-Path $dist "Minimap_Rotator_KW-$version.zip"
+$release = Join-Path $PSScriptRoot 'release'
+New-Item -ItemType Directory -Path $release -Force | Out-Null
+Get-ChildItem -LiteralPath $release -Filter 'Minimap_Rotator_KW-*.zip' | Remove-Item -Force
+$zip = Join-Path $release "Minimap_Rotator_KW-$version.zip"
 $items = @('dinput8.dll','README.md','LICENSE','THIRD-PARTY-NOTICES.txt','SHA256SUMS.txt') |
     ForEach-Object { Join-Path $staging $_ }
 Compress-Archive -LiteralPath $items -DestinationPath $zip -Force
 $zipHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
-[IO.File]::WriteAllText((Join-Path $dist 'SHA256SUMS.txt'), "$zipHash  Minimap_Rotator_KW-$version.zip`n$dllHash  dinput8.dll`n", [Text.Encoding]::ASCII)
+# The release's checksums: the download, and the DLL inside it.
+[IO.File]::WriteAllText((Join-Path $release 'SHA256SUMS'), "$zipHash  Minimap_Rotator_KW-$version.zip`n$dllHash  dinput8.dll`n", [Text.Encoding]::ASCII)
 Get-Item -LiteralPath $zip
