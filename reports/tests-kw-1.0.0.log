@@ -1,0 +1,22 @@
+PASS: native radar parser wrapper preserves its ESI output buffer, argument stack and return pointer, then applies remapping. Separate test process only.
+PASS: actual KW tactical/meta camera, radar, APT APIs, both view-box slots and all twelve input call sites; header/LAA changes accepted, corrupted code/references refused. No game launched.
+PASS: KW identity accepts LAA/header changes without hashes and rejects unrelated, malformed, DLL and non-x86 hosts.
+PASS: 144100 inverse/fixed-scale cases; invalid inputs and 90-degree orientation. Engine integration NOT tested.
+Proxy HRESULT=00000000; system HRESULT=00000000
+PASS: all six exports by name and ordinal; real DirectInput interface result preserved; game hooks inactive. No game launched.
+PASS: initialization reached through an overlay trampoline and a direct call; real DirectInput forwarding preserved. No game used.
+PASS: DLL loads, exposes API, rejects unsupported executable twice, remains inactive, unloads. No game used.
+PASS: full-window rectangle and expanded input catcher, including a valid zero flag byte; stable layout avoids repeated writes; invalid layout refused. No game used.
+Starting graphics test
+CreateDevice: 00000000
+compose 0: 00000000
+compose 1: 00000000
+compose 2: 00000000
+compose 3: 00000000
+Device Present function detoured at 734E02A0
+Swap Present function detoured at 73443E30
+Radar surface observed: pos=(64.000000,48.000000) size=(160.000000,96.000000)
+Device Present detour entered
+Composite first frame: map=(64,48)-(224,144), window=(64,48)-(224,144), angle=0.78540, result=00000000
+Swap-chain Present detour entered
+PASS: GPU fixed-scale/cropped rotation at four angles/aspects, every surrounding pixel, graphics state, cached device/swap-chain presentation, inverse input including former black bars, expanded viewport clipping, device reset. No game used.

@@ -1,0 +1,19 @@
+{
+  "target": "Kanes Wrath 1.2",
+  "version": "1.0.1",
+  "status": "released_stable",
+  "offline_checks_passed": 9,
+  "dll_sha256": "0a2b209b5842f653c4cadc4b793a586a988fee9a55fe37c56febd6e80bc551ab",
+  "zip_sha256": "5ce81c583d8e6ead64a37f7ce9f6aed2ccf303c77c60f3777959547ec2993e9f",
+  "deployed_to": "D:\\SteamLibrary\\steamapps\\common\\Command and Conquer 3 - Kane's Wrath\\RetailExe\\1.2\\dinput8.dll",
+  "games_launched": true,
+  "live_tested": true,
+  "tw_projects_modified": false,
+  "deployed_at": "2026-10-24T14:53:31.690482-03:00",
+  "live_evidence": "LIVE_VALIDATION.md",
+  "full_gameplay_acceptance_claimed": false,
+  "nonzero_rotation_visually_confirmed": false,
+  "release": "https://github.com/VFacure/CNC3-KW_Minimap_Rotator/releases/tag/v1.0.1",
+  "owner_played": true,
+  "rollback": "dist/rollback/dinput8-1.0.0.dll"
+}

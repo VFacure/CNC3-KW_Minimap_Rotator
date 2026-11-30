@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "private_repository": true,
+  "release_url": "https://github.com/VFacure/CNC3-KW_Minimap_Rotator/releases/tag/v1.0.0",
+  "zip_digest": "sha256:c534f772ab5e0a126726e4d513e9ac5e2253205853ddea8f0ccf9258fd4a91f4",
+  "deployed_dll_matches_build": {
+    "C:\\Users\\Vinicius Facure\\Desktop\\Projetos\\Minimap_Rotator_KW\\build\\dinput8.dll": "f30f99a14d3df5c8b61ca920e95f5898b0b4e29cf5cc12630963c7f917655135",
+    "D:\\SteamLibrary\\steamapps\\common\\Command and Conquer 3 - Kane's Wrath\\RetailExe\\1.2\\dinput8.dll": "f30f99a14d3df5c8b61ca920e95f5898b0b4e29cf5cc12630963c7f917655135"
+  },
+  "live_nonzero_rotation_verified": false,
+  "checked_at": "2026-10-25T12:17:10.877371-03:00"
+}
