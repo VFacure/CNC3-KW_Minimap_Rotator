@@ -15,18 +15,27 @@ static MRVCache vc={.validate=readable};
 #ifdef MR_TESTING
 MRVCache *mr_camera_test_cache(void){return &vc;}
 #endif
+/* Readable when every region the range spans is committed and readable (an object can straddle a
+   page whose protection differs from the next one). */
 static int readable(const void *p,SIZE_T bytes){
- MEMORY_BASIC_INFORMATION m;
- if(!p||VirtualQuery(p,&m,sizeof(m))!=sizeof(m)||m.State!=MEM_COMMIT)return 0;
- if(m.Protect&(PAGE_GUARD|PAGE_NOACCESS))return 0;
- uintptr_t a=(uintptr_t)p,e=(uintptr_t)m.BaseAddress+m.RegionSize;
- return a<e&&bytes<=e-a;
+ if(!p)return 0;
+ uintptr_t a=(uintptr_t)p,end=a+bytes;
+ if(end<a)return 0;
+ do{
+  MEMORY_BASIC_INFORMATION m;
+  if(VirtualQuery((const void*)a,&m,sizeof(m))!=sizeof(m)||m.State!=MEM_COMMIT)return 0;
+  if((m.Protect&(PAGE_GUARD|PAGE_NOACCESS))||!(m.Protect&(PAGE_READONLY|PAGE_READWRITE|PAGE_WRITECOPY|PAGE_EXECUTE_READ|PAGE_EXECUTE_READWRITE|PAGE_EXECUTE_WRITECOPY)))return 0;
+  uintptr_t e=(uintptr_t)m.BaseAddress+m.RegionSize;
+  if(e<=a)return 0;
+  a=e;
+ }while(a<end);
+ return 1;
 }
 int mr_camera_bind(void){
  const BYTE *b=(const BYTE*)GetModuleHandleW(NULL);bound=0;mr_vc_reset(&vc);
  /* Sites are found by their instructions (kw_engine.c): no file hash and no fixed address. */
  const char *why;
- if(!mr_kw_bind_image((BYTE*)b,&why)){mr_log("Engine code not found in this build (%s); Kane's Wrath 1.2 and 1.3 are supported. The minimap stays as it is",why);return 0;}
+ if(!mr_kw_bind_image((BYTE*)b,&why)){mr_log("Engine code not found in this build (%s); Kane's Wrath 1.0 to 1.3 are supported. The minimap stays as it is",why);return 0;}
  bound=1;return 1;
 }
 static int camera_angle(double *angle){

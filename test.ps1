@@ -1,4 +1,4 @@
-param([string]$ZigPath, [switch]$SkipBuild, [Parameter(Mandatory)][string]$GameExecutable)
+param([string]$ZigPath, [switch]$SkipBuild, [Parameter(Mandatory)][string]$GameExecutable, [string[]]$MoreGameExecutables)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'tools/common.ps1')
 $cc = Get-ZigCompiler $ZigPath
@@ -17,6 +17,8 @@ function Run-Test {
 $abiFiles=@((Join-Path $PSScriptRoot 'tests/test_input_abi.c'),(Join-Path $PSScriptRoot 'source/runtime.c'),(Join-Path $PSScriptRoot 'source/kw_engine.c'))+$MinHookSources
 Run-Test -Name test_input_abi -Files $abiFiles
 Run-Test -Name test_kw_engine -Files @((Join-Path $PSScriptRoot 'tests/test_kw_engine.c'), (Join-Path $PSScriptRoot 'source/kw_engine.c')) -RunArguments @($GameExecutable)
+# The same search in the running-game state (mapped as images, never run), linked away from 0x400000.
+Run-Test -Name test_running_image -Files @((Join-Path $PSScriptRoot 'tests/test_running_image.c'), (Join-Path $PSScriptRoot 'source/kw_engine.c')) -RunArguments (@($GameExecutable) + @($MoreGameExecutables | Where-Object { $_ })) -Libraries @('-Wl,--image-base=0x30000000','-Wl,--stack,0x100000','-Wl,--no-dynamicbase')
 Run-Test -Name test_executable_guard -Files @((Join-Path $PSScriptRoot 'tests/test_executable_guard.c'), (Join-Path $PSScriptRoot 'source/executable_guard.c'))
 Run-Test -Name test_vcache -Files @(Join-Path $PSScriptRoot 'tests/test_vcache.c')
 Run-Test -Name test_transform -Files @(Join-Path $PSScriptRoot 'tests/test_transform.c')
